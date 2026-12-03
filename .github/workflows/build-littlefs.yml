@@ -1,0 +1,32 @@
+name: Build LittleFS image
+
+on:
+  push:
+    branches:
+      - fix/mobile-js-polytron-raw
+    paths:
+      - 'data/**'
+      - '.github/workflows/build-littlefs.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Build LittleFS only
+        run: pio run -e nodemcuv2 -t buildfs
+      - name: Upload LittleFS image
+        uses: actions/upload-artifact@v4
+        with:
+          name: roxy-littlefs-mobile-js-polytron-raw
+          path: .pio/build/nodemcuv2/littlefs.bin
+          if-no-files-found: error
+          retention-days: 14
